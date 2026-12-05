@@ -2,7 +2,7 @@
 """Publica el diario más reciente en la página de Layout SIAC.
 
 Uso:
-  1. Guarda el Excel en la carpeta "diarios" con el nombre diario_DD_MM.xlsx
+  1. Guarda el Excel en Escritorio/paginaLayouts con el nombre diario_DD_MM.xlsx
      (por ejemplo diario_04_12.xlsx para el 4 de diciembre).
   2. Ejecuta:  python3 subir_diario.py
      (o haz doble clic en "Subir diario.command").
@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 BASE = pathlib.Path(__file__).resolve().parent
-CARPETA = BASE / "diarios"
+CARPETA = pathlib.Path.home() / "Desktop" / "paginaLayouts"  # aquí se guardan los Excel
 SALIDA = BASE / "diario.json"
 NOMBRE = re.compile(r"^diario_(\d{1,2})_(\d{1,2})\b.*\.xlsx$", re.I)
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",

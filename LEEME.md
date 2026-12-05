@@ -25,19 +25,19 @@ cd ~/Documents
 gh repo clone TU-USUARIO/layout-siac
 cd layout-siac
 pip3 install openpyxl
-mkdir -p diarios
+mkdir -p ~/Desktop/paginaLayouts
 ```
 
 ## Uso diario
 
-1. Guarda el Excel del día en `~/Documents/layout-siac/diarios/`
+1. Guarda el Excel del día en `Escritorio/paginaLayouts` (en tu Mac: `~/Desktop/paginaLayouts`)
    con el nombre `diario_DD_MM.xlsx` → por ejemplo `diario_04_12.xlsx`.
 2. Doble clic en **Subir diario.command**
    (la primera vez: clic derecho → Abrir → Abrir, por la seguridad de macOS).
    O en la Terminal: `cd ~/Documents/layout-siac && python3 subir_diario.py`
 3. En 1–2 minutos la página dice **"Información actualizada al diario del 4 de diciembre"**.
 
-El script siempre toma el diario con la fecha más reciente de la carpeta `diarios`.
+El script siempre toma el diario con la fecha más reciente de la carpeta `paginaLayouts` del Escritorio.
 Los Excel nunca se suben a GitHub: solo `diario.json` con Folio, Fecha, Tienda,
 Promotor y Estrategia (sin teléfonos ni datos de clientes).
 
