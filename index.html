@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout SIAC Bliss</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo directa, de la marca Bliss Residencial
+   IDEA: una hoja de captura que se llena sola, como el ticket que se manda por WhatsApp
+   PICTURE: la propia herramienta: folios a la izquierda, layouts listos a la derecha
+   COLOUR and TYPE: negro y amarillo del logo, Montserrat pesada como su rotulación
+   LAYOUT: banda negra con logo, datos fijos, captura de folios, tarjetas por folio */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f2f2ee);--mute:light-dark(#5d5d58,#a9a9a2);--line:light-dark(#e1dfd6,#2e2e2b);--y:#f2c12e;--yd:light-dark(#8a6a00,#f2c12e);--blk:#0e0e0e;--err:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b37,#7fd99a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}h2{font-size:20px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--y);outline-offset:1px;border-color:var(--blk)}
+label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:0 0 5px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:var(--y);color:#141414}
+.btn.ghost{background:transparent;border:1.5px solid currentColor}.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blk);color:#f5f5f0}
+.top .wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.logo{width:116px;aspect-ratio:520/466;background:#fff;border-radius:14px;padding:8px;flex:none}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.top h1{font-size:clamp(28px,4vw,44px)}.top h1 span{color:var(--y)}
+.top p{margin:6px 0 0;color:#c9c9c2;max-width:60ch}
+.dia{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:#1d1d1b;border:1px solid #333;border-radius:14px;padding:14px 16px}
+.dia b{color:var(--y);font-size:17px}.dia small{color:#a9a9a2;font-size:13px}
+.dia .btn{background:transparent;color:var(--y);border:1.5px solid var(--y)}
+@media(max-width:760px){.dia{margin-left:0;width:100%}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="logo"><img src="logo.png" alt="Bliss Residencial"></div>
+    <div>
+      <h1>Layout de seguimiento <span>SIAC</span></h1>
+      <p>Pon uno o varios folios SIAC y se arma el formato con la fecha y el CAT del diario.</p>
+    </div>
+    <div class="dia">
+      <div><b id="diaName">Cargando diario…</b></div>
+      <small id="diaInfo"></small>
+    </div>
+  </div>
+</header>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.2fr);gap:18px;align-items:end}
+.fol textarea{min-height:44px;height:96px;resize:vertical;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{font-size:14px;color:var(--mute)}.msg.err{color:var(--err);font-weight:600}
+@media(max-width:820px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fol{grid-column:1/-1}}
+</style>
+<section class="band" style="padding-bottom:8px">
+  <form class="wrap" id="form">
+    <div class="setup">
+      <div><label for="usr">Usuario</label><input id="usr" inputmode="numeric" autocomplete="off" placeholder="354687"></div>
+      <div><label for="est">Estrategia</label><input id="est" inputmode="numeric" autocomplete="off" placeholder="10002302"></div>
+      <div class="fol"><label for="fol">Folio(s) SIAC — uno por línea, o separados por coma o espacio</label>
+        <textarea id="fol" inputmode="numeric" placeholder="27729499"></textarea></div>
+    </div>
+    <div class="row">
+      <button class="btn" type="submit" id="gen">Generar layouts</button>
+      <button class="btn ghost" type="button" id="copyAll" hidden>Copiar todos</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+  </form>
+</section>
+
+<style>
+.list{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden}
+.card.miss{display:block;padding:16px 18px;border-left:6px solid var(--err)}
+.f{padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f .full{grid-column:1/-1}
+.hd{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.hd h2 span{font-variant-numeric:tabular-nums}.tag{font-size:13px;color:var(--mute)}
+.warn{grid-column:1/-1;font-size:14px;background:light-dark(#fff6d6,#2b2614);border-radius:10px;padding:8px 12px}
+.hint{font-size:13px;margin-top:4px;color:var(--mute)}.hint.err{color:var(--err);font-weight:600}.hint.ok{color:var(--ok)}
+.bad{border-color:var(--err)!important}
+.pv{background:var(--blk);color:#f1f1ec;padding:18px;display:flex;flex-direction:column;gap:12px}
+.pv pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.6 Montserrat,system-ui,sans-serif;flex:1}
+.pv .btn{align-self:flex-start}.pv .btn.done{background:#7fd99a}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--mute)}
+@media(max-width:820px){.card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.f{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" style="padding-top:12px">
+  <div class="wrap list" id="list">
+    <div class="empty">Los layouts aparecen aquí. Escribe un folio arriba y pulsa <b>Generar layouts</b>.</div>
+  </div>
+</main>
+
+<style>
+footer{font-size:13px;color:var(--mute)}
+</style>
+<footer class="band" style="padding-top:0"><div class="wrap" id="foot">Ciudad y estado por código postal: Catálogo Nacional de Códigos Postales (SEPOMEX).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const PROBS=['Agilización de instalación','Problema con el pago inicial','Problema técnico','No elaborada - Vincular folio SIAC','Otro'];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let DIA=new Map(), diaName='', CP=null;
+const cards=[];
+
+function fechaTxt(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return d+' DE '+MESES[m-1]}
+
+/* diario: lo publica el admin con subir_diario.py */
+const diaReady=(async()=>{
+  try{
+    const r=await fetch('diario.json?v='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    DIA=new Map();
+    for(const l of String(j.r||'').split('\n')){if(!l)continue;const [f,fe,t,u,e]=l.split('|');DIA.set(f,{fecha:fe||'',tienda:t||'',usr:u||'',est:e||''})}
+    const [y,m,d]=String(j.d).split('-').map(Number);
+    diaName='diario del '+d+' de '+MESES[m-1].toLowerCase();
+    $('diaName').textContent='Información actualizada al '+diaName;
+    $('diaInfo').textContent=DIA.size.toLocaleString('es-MX')+' ventas en el diario';
+  }catch(e){$('diaName').textContent='No se pudo cargar el diario';$('diaInfo').textContent='Recarga la página en un momento.'}
+})();
+
+/* códigos postales */
+const cpReady=(async()=>{
+  const j=await (await fetch('cp.json')).json();
+  const map=new Map();let c=0;
+  for(const t of j.c.split(',')){const [d,m]=t.split('.');c+=parseInt(d,16);map.set(c,parseInt(m,16))}
+  CP={map,m:j.m.map(s=>s.split('|')),e:j.e};
+  $('foot').textContent='Ciudad y estado por código postal: Catálogo Nacional de Códigos Postales (SEPOMEX), actualizado al '+j.f+'.';
+})().catch(()=>{});
+function cpLookup(cp){
+  if(!CP||!/^\d{5}$/.test(cp))return null;
+  const i=CP.map.get(Number(cp));if(i==null)return null;
+  const [mun,e]=CP.m[i];return mun+', '+CP.e[Number(e)];
+}
+
+/* datos fijos recordados */
+for(const k of ['usr','est']){const v=store.get('bliss_'+k);if(v)$(k).value=v;$(k).addEventListener('input',()=>{store.set('bliss_'+k,$(k).value.trim());cards.forEach(render)})}
+
+function say(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')}
+
+/* generar */
+$('form').onsubmit=async ev=>{
+  ev.preventDefault();
+  await cpReady;await diaReady;
+  const folios=[...new Set(($('fol').value.match(/\d{5,}/g)||[]))];
+  if(!folios.length){say('Escribe al menos un folio SIAC.',true);$('fol').focus();return}
+  if(!DIA.size){say('El diario no se pudo cargar; recarga la página.',true);return}
+  const prev=new Map(cards.map(c=>[c.folio,c]));
+  cards.length=0;
+  const list=$('list');list.innerHTML='';
+  let miss=0;
+  for(const fo of folios){
+    const d=DIA.get(fo);
+    if(!d){miss++;const el=document.createElement('div');el.className='card miss';el.innerHTML='<b>Folio '+esc(fo)+'</b> no está en el '+esc(diaName)+'. Revisa el número; si la venta es más reciente, aparecerá cuando se suba el siguiente diario.';list.append(el);continue}
+    const old=prev.get(fo);
+    const c=old?Object.assign(old,{d}):{folio:fo,d,cat:d.tienda,fecha:fechaTxt(d.fecha),cp:'',ciudad:'',prob:PROBS[0],otro:'',pant:'',com:''};
+    if(!old){c.cat=d.tienda;c.fecha=fechaTxt(d.fecha)}
+    cards.push(c);list.append(build(c));
+  }
+  const ok=cards.length;
+  $('copyAll').hidden=ok<2;$('copyAll').textContent='Copiar todos ('+ok+')';
+  say(ok+' layout'+(ok===1?'':'s')+' listo'+(ok===1?'':'s')+(miss?' · '+miss+' folio'+(miss===1?'':'s')+' sin encontrar':''),miss>0&&!ok);
+};
+
+function build(c){
+  const el=document.createElement('article');el.className='card';c.el=el;
+  const u=$('usr').value.trim(),e=$('est').value.trim();
+  const diff=(c.d.usr&&c.d.usr!==u)||(c.d.est&&c.d.est!==e);
+  el.innerHTML=`
+  <div class="f">
+    <div class="hd"><h2>Folio <span></span></h2><span class="tag"></span></div>
+    ${diff?'<div class="warn"></div>':''}
+    <div><label>Fecha de captura</label><input data-k="fecha"></div>
+    <div><label>CAT (tienda)</label><input data-k="cat" placeholder="Sin tienda en el diario"></div>
+    <div><label>Código postal</label><input data-k="cp" inputmode="numeric" maxlength="5" placeholder="72000"><div class="hint" data-h="cp">5 dígitos</div></div>
+    <div><label>Ciudad y estado</label><input data-k="ciudad" placeholder="Se llena con el CP"></div>
+    <div class="full"><label>Descripción del problema</label><select data-k="prob">${PROBS.map(p=>'<option>'+esc(p)+'</option>').join('')}</select></div>
+    <div class="full" data-otro><label>Describe el problema (obligatorio)</label><textarea data-k="otro" rows="2"></textarea><div class="hint" data-h="otro"></div></div>
+    <div><label>Pantalla de referencia (si cuenta con ella)</label><input data-k="pant" inputmode="numeric"></div>
+    <div><label>Comentarios del cliente</label><input data-k="com"></div>
+  </div>
+  <div class="pv"><pre></pre><button class="btn" type="button">Copiar</button></div>`;
+  el.querySelector('h2 span').textContent=c.folio;
+  el.querySelector('.tag').textContent='Fecha en diario: '+(c.d.fecha||'—');
+  if(diff)el.querySelector('.warn').textContent='En el diario este folio aparece con usuario '+(c.d.usr||'—')+' y estrategia '+(c.d.est||'—')+'.';
+  el.querySelectorAll('[data-k]').forEach(i=>{
+    i.value=c[i.dataset.k];
+    i.addEventListener('input',()=>{
+      let v=i.value;
+      if(i.dataset.k==='cp'){v=v.replace(/\D/g,'').slice(0,5);i.value=v;const r=cpLookup(v);const h=el.querySelector('[data-h=cp]');
+        if(v.length<5){h.textContent='5 dígitos';h.className='hint'}
+        else if(r){c.ciudad=r;el.querySelector('[data-k=ciudad]').value=r;h.textContent='Encontrado';h.className='hint ok'}
+        else{h.textContent='Ese CP no existe en SEPOMEX; escribe ciudad y estado a mano.';h.className='hint err'}}
+      c[i.dataset.k]=v;if(v.trim())i.classList.remove('bad');if(i.dataset.k==='otro'&&v.trim())el.querySelector('[data-h=otro]').textContent='';render(c);
+    });
+  });
+  el.querySelector('.pv .btn').onclick=ev=>copy([c],ev.currentTarget);
+  render(c);return el;
+}
+
+function text(c){
+  const prob=c.prob==='Otro'?'Otro: '+c.otro.trim():c.prob;
+  return ['Usuario: '+$('usr').value.trim(),
+  '• Estrategia: '+$('est').value.trim(),
+  '• Folio Siac: '+c.folio,
+  '• Fecha de captura: '+c.fecha.trim(),
+  '• Ciudad y Estado: '+c.ciudad.trim(),
+  '• Cat (tienda): '+c.cat.trim(),
+  '• Descripcion del problema: '+prob,
+  '• Pantalla de referencia - si cuentan con ella: '+c.pant.trim(),
+  '• Comentarios cliente: '+c.com.trim(),
+  '• Foto del ticket de pago'].join('\n');
+}
+function render(c){
+  if(!c.el)return;
+  c.el.querySelector('[data-otro]').hidden=c.prob!=='Otro';
+  c.el.querySelector('pre').textContent=text(c);
+}
+function check(c){
+  const errs=[];const q=k=>c.el.querySelector('[data-k='+k+']');
+  q('otro').classList.toggle('bad',c.prob==='Otro'&&!c.otro.trim());
+  q('ciudad').classList.toggle('bad',!c.ciudad.trim());
+  if(c.prob==='Otro'&&!c.otro.trim()){errs.push('la descripción del problema');c.el.querySelector('[data-h=otro]').textContent='Escribe la descripción para poder copiar.';c.el.querySelector('[data-h=otro]').className='hint err'}
+  if(!c.ciudad.trim())errs.push('la ciudad y estado');
+  return errs;
+}
+async function copy(list,btn){
+  for(const k of ['usr','est'])if(!$(k).value.trim()){say('Escribe tu '+(k==='usr'?'usuario':'estrategia')+' arriba antes de copiar.',true);$(k).focus();return}
+  const bad=list.filter(c=>check(c).length);
+  if(bad.length){say('Falta '+check(bad[0]).join(' y ')+' en el folio '+bad[0].folio+'.',true);bad[0].el.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const t=list.map(text).join('\n\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();
+    try{ok=document.execCommand('copy')}catch(_){}ta.remove();
+  }
+  if(ok){const o=btn.textContent;btn.textContent='¡Copiado!';btn.classList.add('done');setTimeout(()=>{btn.textContent=o;btn.classList.remove('done')},1600);say(list.length+' layout'+(list.length>1?'s':'')+' copiado'+(list.length>1?'s':'')+' al portapapeles.')}
+  else say('Tu navegador bloqueó el portapapeles; selecciona el texto y cópialo a mano.',true);
+}
+$('copyAll').onclick=ev=>copy(cards,ev.currentTarget);
+}
+</script>
+</body>
+</html>

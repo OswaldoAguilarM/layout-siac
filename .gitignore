@@ -1,0 +1,4 @@
+diarios/
+*.xlsx
+~$*
+.DS_Store
