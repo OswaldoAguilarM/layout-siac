@@ -134,15 +134,19 @@ def main():
     if git("rev-parse", "--is-inside-work-tree").returncode != 0:
         salir("Esta carpeta no es el repositorio de GitHub de la página. Revisa LEEME.md.")
     git("add", "diario.json")
-    if git("diff", "--cached", "--quiet").returncode == 0:
+    if git("diff", "--cached", "--quiet").returncode != 0:
+        c = git("commit", "-m", f"Diario {f.day:02d}/{f.month:02d}/{f.year}")
+        if c.returncode != 0:
+            salir("No se pudo guardar el cambio:\n" + c.stdout + c.stderr)
+    git("fetch", "-q")
+    if git("rev-list", "--count", "@{u}..HEAD").stdout.strip() == "0":
         print("✓ El diario ya estaba publicado, no hubo cambios.")
         return
-    c = git("commit", "-m", f"Diario {f.day:02d}/{f.month:02d}/{f.year}")
-    if c.returncode != 0:
-        salir("No se pudo guardar el cambio:\n" + c.stdout + c.stderr)
+    git("pull", "--rebase", "-q")
     s = git("push")
     if s.returncode != 0:
-        salir("No se pudo subir a GitHub:\n" + s.stderr)
+        salir("No se pudo subir a GitHub (revisa tu internet y vuelve a correrlo; "
+              "el diario queda guardado y se sube en el siguiente intento):\n" + s.stderr)
     print(f"✓ Publicado. En 1 o 2 minutos la página dirá: "
           f"Información actualizada al diario del {f.day} de {MESES[f.month - 1]}")
 
